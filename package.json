@@ -1,0 +1,35 @@
+{
+  "name": "xxxx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local Service Manager",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 1420",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "tauri": "CARGO_HOME=\"/Users/zhangzj/work/xxxx/.cargo-home\" CARGO_REGISTRIES_CRATES_IO_PROTOCOL=sparse CARGO_REGISTRIES_CRATES_IO_INDEX=\"sparse+https://mirrors.ustc.edu.cn/crates.io-index/\" tauri",
+    "tauri:raw": "tauri"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@tauri-apps/api": "^1.6.0",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "lucide-react": "^1.8.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.3",
+    "zustand": "^5.0.12"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^1.6.3",
+    "@types/react": "^18.3.28",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.2.1",
+    "typescript": "^5.4.5",
+    "vite": "^4.5.14"
+  }
+}

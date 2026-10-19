@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, RefreshCw } from "lucide-react";
 import LanguageSwitch from "../components/LanguageSwitch";
@@ -7,7 +7,8 @@ import ServiceCard from "../components/ServiceCard";
 import ServiceDialog, { type ServiceDialogRef } from "../components/ServiceDialog";
 import { useI18n } from "../contexts/I18nContext";
 import { useServiceStore } from "../stores/serviceStore";
-import type { ServiceRecord } from "../types/service";
+import type { ServiceRecord, UpsertServicePayload } from "../types/service";
+import { appConfirm } from "../utils/appConfirm";
 
 function HomePage() {
   const { t } = useI18n();
@@ -19,12 +20,9 @@ function HomePage() {
   const startServiceById = useServiceStore((state) => state.startServiceById);
   const stopServiceById = useServiceStore((state) => state.stopServiceById);
   const restartServiceById = useServiceStore((state) => state.restartServiceById);
+  const reorderServiceById = useServiceStore((state) => state.reorderServiceById);
   const bootstrap = useServiceStore((state) => state.bootstrap);
-
-  const sortedServices = useMemo(
-    () => [...services].sort((a, b) => b.createdAt - a.createdAt),
-    [services]
-  );
+  const [draggingServiceId, setDraggingServiceId] = useState("");
 
   function openDetail(serviceId: string) {
     navigate(`/service/${serviceId}`);
@@ -34,10 +32,38 @@ function HomePage() {
     dialogRef.current?.open(service);
   }
 
+  async function handleSubmit(payload: UpsertServicePayload) {
+    await saveService(payload);
+  }
+
+  async function handleDelete(serviceId: string) {
+    const target = services.find((item) => item.id === serviceId);
+    const confirmText = target ? `${t.confirmDeleteService}\n${target.name}` : t.confirmDeleteService;
+    const ok = await appConfirm(confirmText, t.appTitle);
+    if (!ok) {
+      return;
+    }
+    await deleteService(serviceId);
+  }
+
+  function handleDragStart(serviceId: string) {
+    setDraggingServiceId(serviceId);
+  }
+
+  function handleDragEnter(targetServiceId: string) {
+    if (!draggingServiceId || draggingServiceId === targetServiceId) {
+      return;
+    }
+    reorderServiceById(draggingServiceId, targetServiceId);
+  }
+
   return (
     <main className="page">
       <header className="topbar">
-        <h1>{t.appTitle}</h1>
+        <h1 className="brand-title">
+          <img src="/logo.png" alt="logo" />
+          {t.appTitle}
+        </h1>
         <div className="topbar-actions">
           <LanguageSwitch />
           <button className="btn secondary" type="button" onClick={() => void bootstrap()}>
@@ -49,20 +75,24 @@ function HomePage() {
         </div>
       </header>
       <ResizableGrid>
-        {sortedServices.map((service) => (
+        {services.map((service) => (
           <ServiceCard
             key={service.id}
             service={service}
             onOpen={openDetail}
             onEdit={openEdit}
-            onDelete={deleteService}
+            onDelete={handleDelete}
             onStart={startServiceById}
             onStop={stopServiceById}
             onRestart={restartServiceById}
+            onDragStart={handleDragStart}
+            onDragEnter={handleDragEnter}
+            onDragEnd={() => setDraggingServiceId("")}
+            isDragging={draggingServiceId === service.id}
           />
         ))}
       </ResizableGrid>
-      <ServiceDialog ref={dialogRef} onSubmit={saveService} />
+      <ServiceDialog ref={dialogRef} onSubmit={handleSubmit} />
     </main>
   );
 }

@@ -32,6 +32,20 @@ body {
   gap: 10px;
 }
 
+.brand-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.brand-title img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
@@ -46,6 +60,15 @@ body {
 
 .btn:hover {
   transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn:disabled:hover {
+  transform: none;
 }
 
 .btn.primary {
@@ -145,7 +168,13 @@ body {
   flex-direction: column;
   gap: 10px;
   min-height: 250px;
+  max-height: 380px;
   position: relative;
+  overflow: hidden;
+}
+
+.service-card.dragging {
+  opacity: 0.6;
 }
 
 .service-card::after {
@@ -179,6 +208,18 @@ body {
   text-align: left;
 }
 
+.service-name-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drag-handle {
+  display: inline-flex;
+  align-items: center;
+  color: #94a3b8;
+}
+
 .status-chip {
   border-radius: 999px;
   padding: 3px 9px;
@@ -207,6 +248,7 @@ body {
 
 .log-preview {
   flex: 1;
+  min-height: 96px;
   margin: 0;
   border-radius: 10px;
   background: #f8fafc;
@@ -354,4 +396,21 @@ body {
   height: 100%;
   padding: 8px;
   cursor: text;
+}
+
+.version-badge {
+  position: fixed;
+  right: 10px;
+  bottom: 8px;
+  z-index: 20;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #d7dee9;
+  background: rgb(255 255 255 / 80%);
+  backdrop-filter: blur(6px);
+  color: #7b8798;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
 }

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import VersionBadge from "./components/VersionBadge";
 import { I18nProvider } from "./contexts/I18nContext";
 import HomePage from "./pages/HomePage";
 import ServiceDetailPage from "./pages/ServiceDetailPage";
@@ -17,11 +18,14 @@ function App() {
 
   return (
     <I18nProvider>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/service/:serviceId" element={<ServiceDetailPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/service/:serviceId" element={<ServiceDetailPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <VersionBadge />
+      </>
     </I18nProvider>
   );
 }

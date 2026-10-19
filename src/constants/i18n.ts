@@ -41,6 +41,8 @@ export interface TranslationSchema {
   noColor: string;
   operationFailed: string;
   checkConfig: string;
+  confirmCreateService: string;
+  confirmDeleteService: string;
 }
 
 export const I18N_STORAGE_KEY = "local-service-manager:language";
@@ -86,7 +88,9 @@ export const TRANSLATIONS: Record<LanguageEnum, TranslationSchema> = {
     command: "命令",
     noColor: "无颜色",
     operationFailed: "操作失败，请检查服务状态",
-    checkConfig: "请检查服务配置"
+    checkConfig: "请检查服务配置",
+    confirmCreateService: "确认新增这个服务吗？",
+    confirmDeleteService: "确认删除该服务吗？此操作不可恢复。"
   },
   [LanguageEnum.EnUs]: {
     appTitle: "Local Service Manager",
@@ -128,6 +132,8 @@ export const TRANSLATIONS: Record<LanguageEnum, TranslationSchema> = {
     command: "Command",
     noColor: "No Color",
     operationFailed: "Action failed. Please check the service status.",
-    checkConfig: "Please check the service configuration"
+    checkConfig: "Please check the service configuration",
+    confirmCreateService: "Confirm creating this service?",
+    confirmDeleteService: "Confirm deleting this service? This action cannot be undone."
   }
 };

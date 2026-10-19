@@ -22,6 +22,67 @@ import {
 const LOG_BUFFER_LIMIT = 200;
 const LOG_PREVIEW_LIMIT = 10;
 const ANSI_REGEX = /\u001b\[[0-9;?]*[ -/]*[@-~]/g;
+const SERVICE_ORDER_STORAGE_KEY = "local-service-manager:service-order";
+
+function readServiceOrder(): string[] {
+  if (typeof window === "undefined") {
+    return [];
+  }
+  const value = window.localStorage.getItem(SERVICE_ORDER_STORAGE_KEY);
+  if (!value) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveServiceOrder(services: ServiceRecord[]) {
+  if (typeof window === "undefined") {
+    return;
+  }
+  window.localStorage.setItem(SERVICE_ORDER_STORAGE_KEY, JSON.stringify(services.map((service) => service.id)));
+}
+
+function sortServicesByStoredOrder(services: ServiceRecord[]) {
+  const order = readServiceOrder();
+  if (!order.length) {
+    return services;
+  }
+  const rankMap = new Map(order.map((serviceId, index) => [serviceId, index]));
+  return [...services].sort((a, b) => {
+    const rankA = rankMap.get(a.id);
+    const rankB = rankMap.get(b.id);
+    if (rankA === undefined && rankB === undefined) {
+      return b.createdAt - a.createdAt;
+    }
+    if (rankA === undefined) {
+      return 1;
+    }
+    if (rankB === undefined) {
+      return -1;
+    }
+    return rankA - rankB;
+  });
+}
+
+function moveService(services: ServiceRecord[], fromServiceId: string, toServiceId: string) {
+  if (fromServiceId === toServiceId) {
+    return services;
+  }
+  const fromIndex = services.findIndex((service) => service.id === fromServiceId);
+  const toIndex = services.findIndex((service) => service.id === toServiceId);
+  if (fromIndex < 0 || toIndex < 0) {
+    return services;
+  }
+  const next = [...services];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(toIndex, 0, moved);
+  return next;
+}
 
 function createDefaultRuntime(): ServiceRuntime {
   return {
@@ -56,6 +117,7 @@ interface ServiceStore {
   restartServiceById: (serviceId: string) => Promise<void>;
   sendInputById: (serviceId: string, input: string) => Promise<void>;
   interruptServiceById: (serviceId: string) => void;
+  reorderServiceById: (fromServiceId: string, toServiceId: string) => void;
 }
 
 let listenersReady = false;
@@ -74,11 +136,12 @@ export const useServiceStore = create<ServiceStore>((set, get) => ({
     set({ loading: true });
     try {
       const [configs, runtimeMap] = await Promise.all([loadServices(), loadRuntimeSnapshot()]);
-      const services = configs.map((config) => ({
+      const services = sortServicesByStoredOrder(configs.map((config) => ({
         ...config,
         runtime: runtimeMap[config.id] ?? createDefaultRuntime(),
         logs: []
-      }));
+      })));
+      saveServiceOrder(services);
       set({ services, initialized: true });
 
       if (!listenersReady) {
@@ -118,21 +181,29 @@ export const useServiceStore = create<ServiceStore>((set, get) => ({
     set((state) => {
       const target = state.services.find((service) => service.id === saved.id);
       if (!target) {
+        const nextServices = [...state.services, { ...saved, runtime: createDefaultRuntime(), logs: [] }];
+        saveServiceOrder(nextServices);
         return {
-          services: [...state.services, { ...saved, runtime: createDefaultRuntime(), logs: [] }]
+          services: nextServices
         };
       }
+      const nextServices = state.services.map((service) =>
+        service.id === saved.id ? { ...service, ...saved } : service
+      );
+      saveServiceOrder(nextServices);
       return {
-        services: state.services.map((service) =>
-          service.id === saved.id ? { ...service, ...saved } : service
-        )
+        services: nextServices
       };
     });
   },
   deleteService: async (serviceId) => {
     await removeService(serviceId);
     set((state) => ({
-      services: state.services.filter((service) => service.id !== serviceId),
+      services: (() => {
+        const nextServices = state.services.filter((service) => service.id !== serviceId);
+        saveServiceOrder(nextServices);
+        return nextServices;
+      })(),
       selectedServiceId: state.selectedServiceId === serviceId ? null : state.selectedServiceId
     }));
   },
@@ -200,6 +271,13 @@ export const useServiceStore = create<ServiceStore>((set, get) => ({
         lastError: null
       })
     }));
+  },
+  reorderServiceById: (fromServiceId, toServiceId) => {
+    set((state) => {
+      const nextServices = moveService(state.services, fromServiceId, toServiceId);
+      saveServiceOrder(nextServices);
+      return { services: nextServices };
+    });
   }
 }));
 

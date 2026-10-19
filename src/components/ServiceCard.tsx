@@ -1,4 +1,4 @@
-import { Edit3, Play, RefreshCw, Square, Trash2 } from "lucide-react";
+import { Edit3, GripVertical, Play, RefreshCw, Square, Trash2 } from "lucide-react";
 import { SERVICE_COLOR_STYLE_MAP } from "../constants/serviceColors";
 import { useI18n } from "../contexts/I18nContext";
 import { getPreviewLogs } from "../stores/serviceStore";
@@ -12,9 +12,25 @@ interface ServiceCardProps {
   onStart: (serviceId: string) => Promise<void>;
   onStop: (serviceId: string) => Promise<void>;
   onRestart: (serviceId: string) => Promise<void>;
+  onDragStart?: (serviceId: string) => void;
+  onDragEnter?: (serviceId: string) => void;
+  onDragEnd?: () => void;
+  isDragging?: boolean;
 }
 
-function ServiceCard({ service, onOpen, onEdit, onDelete, onStart, onStop, onRestart }: ServiceCardProps) {
+function ServiceCard({
+  service,
+  onOpen,
+  onEdit,
+  onDelete,
+  onStart,
+  onStop,
+  onRestart,
+  onDragStart,
+  onDragEnter,
+  onDragEnd,
+  isDragging = false
+}: ServiceCardProps) {
   const { getStatusLabel, t } = useI18n();
   const previewLogs = getPreviewLogs(service.logs);
   const isRunning = service.runtime.status === ServiceStatusEnum.Running;
@@ -30,16 +46,42 @@ function ServiceCard({ service, onOpen, onEdit, onDelete, onStart, onStop, onRes
 
   return (
     <div
-      className={`service-card ${service.color === ServiceColorEnum.None ? "no-accent" : ""}`}
+      className={`service-card ${service.color === ServiceColorEnum.None ? "no-accent" : ""} ${isDragging ? "dragging" : ""}`}
       style={{ ["--service-accent" as never]: SERVICE_COLOR_STYLE_MAP[service.color] }}
+      draggable
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = "move";
+        onDragStart?.(service.id);
+      }}
+      onDragEnter={() => onDragEnter?.(service.id)}
+      onDragOver={(event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+      }}
+      onDragEnd={() => onDragEnd?.()}
     >
       <button className="card-header" type="button" onClick={() => onOpen(service.id)}>
-        <div className="service-name">{service.name}</div>
+        <div className="service-name-wrap">
+          <span className="drag-handle">
+            <GripVertical size={14} />
+          </span>
+          <span className="service-name">{service.name}</span>
+        </div>
         <span className={`status-chip ${service.runtime.status}`}>{getStatusLabel(service.runtime.status)}</span>
       </button>
       <pre className="log-preview">{previewLogs.length ? previewLogs.join("\n") : t.noLogs}</pre>
       <div className="card-actions">
-        <button className="btn ghost" type="button" onClick={() => onEdit(service)}>
+        <button
+          className="btn ghost"
+          type="button"
+          disabled={isRunning}
+          onClick={() => {
+            if (isRunning) {
+              return;
+            }
+            onEdit(service);
+          }}
+        >
           <Edit3 size={14} /> {t.edit}
         </button>
         {isRunning ? (

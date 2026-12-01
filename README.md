@@ -77,7 +77,7 @@ npm install
 启动完整桌面应用：
 
 ```bash
-npm run tauri:raw dev
+npm run tauri dev
 ```
 
 如只需调试前端页面：
@@ -91,7 +91,7 @@ npm run dev
 ### 构建应用
 
 ```bash
-npm run tauri:raw build
+npm run tauri build
 ```
 
 构建产物位于 `src-tauri/target/release/bundle/`，具体格式由当前平台和 Tauri 打包配置决定。

@@ -1,4 +1,4 @@
-# Local Service Manager
+# Local Service Manager (由AI开发)(包括README文件)
 
 一款面向开发者的 macOS 桌面工具，用于在一个界面中管理本地命令行服务，并通过 SSH 查看远程 Linux 服务器的运行状态。
 

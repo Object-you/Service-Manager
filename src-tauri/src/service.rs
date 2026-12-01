@@ -251,10 +251,12 @@ impl AppShared {
         fs::create_dir_all(&dir).map_err(|error| format!("创建配置目录失败: {error}"))?;
         let config_path = dir.join(CONFIG_FILE_NAME);
         if !config_path.exists() {
-            fs::write(&config_path, "[]").map_err(|error| format!("初始化配置文件失败: {error}"))?;
+            fs::write(&config_path, "[]")
+                .map_err(|error| format!("初始化配置文件失败: {error}"))?;
         }
 
-        let data = fs::read_to_string(&config_path).map_err(|error| format!("读取配置失败: {error}"))?;
+        let data =
+            fs::read_to_string(&config_path).map_err(|error| format!("读取配置失败: {error}"))?;
         let services: Vec<ServiceConfig> =
             serde_json::from_str(&data).map_err(|error| format!("解析配置失败: {error}"))?;
         let mut runtimes = HashMap::new();
@@ -296,9 +298,15 @@ impl AppShared {
 }
 
 #[tauri::command]
-pub fn load_services(state: State<Arc<AppShared>>, app_handle: AppHandle) -> Result<Vec<ServiceConfig>, String> {
+pub fn load_services(
+    state: State<Arc<AppShared>>,
+    app_handle: AppHandle,
+) -> Result<Vec<ServiceConfig>, String> {
     state.init_if_needed(&app_handle)?;
-    let engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+    let engine = state
+        .engine
+        .lock()
+        .map_err(|_| "状态锁被占用".to_string())?;
     Ok(engine.services.clone())
 }
 
@@ -308,7 +316,10 @@ pub fn load_runtime_snapshot(
     app_handle: AppHandle,
 ) -> Result<HashMap<String, ServiceRuntime>, String> {
     state.init_if_needed(&app_handle)?;
-    let engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+    let engine = state
+        .engine
+        .lock()
+        .map_err(|_| "状态锁被占用".to_string())?;
     Ok(engine.runtimes.clone())
 }
 
@@ -319,7 +330,10 @@ pub fn upsert_service(
     app_handle: AppHandle,
 ) -> Result<ServiceConfig, String> {
     state.init_if_needed(&app_handle)?;
-    let mut engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+    let mut engine = state
+        .engine
+        .lock()
+        .map_err(|_| "状态锁被占用".to_string())?;
     let candidate_id = payload
         .id
         .clone()
@@ -356,12 +370,15 @@ pub fn upsert_service(
     } else {
         engine.services.push(config.clone());
     }
-    engine.runtimes.entry(config.id.clone()).or_insert(ServiceRuntime {
-        status: ServiceStatus::NotStarted,
-        pid: None,
-        start_time: None,
-        last_error: None,
-    });
+    engine
+        .runtimes
+        .entry(config.id.clone())
+        .or_insert(ServiceRuntime {
+            status: ServiceStatus::NotStarted,
+            pid: None,
+            start_time: None,
+            last_error: None,
+        });
     AppShared::persist_services(&engine)?;
     Ok(config)
 }
@@ -374,7 +391,10 @@ pub fn remove_service(
 ) -> Result<(), String> {
     state.init_if_needed(&app_handle)?;
     stop_service(service_id.clone(), state.clone(), app_handle.clone())?;
-    let mut engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+    let mut engine = state
+        .engine
+        .lock()
+        .map_err(|_| "状态锁被占用".to_string())?;
     engine.services.retain(|item| item.id != service_id);
     engine.runtimes.remove(&service_id);
     AppShared::persist_services(&engine)?;
@@ -389,7 +409,10 @@ pub fn start_service(
 ) -> Result<(), String> {
     state.init_if_needed(&app_handle)?;
     let startup_command_for_existing = {
-        let engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+        let engine = state
+            .engine
+            .lock()
+            .map_err(|_| "状态锁被占用".to_string())?;
         let service = engine
             .services
             .iter()
@@ -398,7 +421,10 @@ pub fn start_service(
         AppShared::normalize_startup_command(&service.command)
     };
     let (service, active_process) = {
-        let engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+        let engine = state
+            .engine
+            .lock()
+            .map_err(|_| "状态锁被占用".to_string())?;
         let service = engine
             .services
             .iter()
@@ -428,7 +454,10 @@ pub fn start_service(
         }
 
         {
-            let mut engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+            let mut engine = state
+                .engine
+                .lock()
+                .map_err(|_| "状态锁被占用".to_string())?;
             engine.runtimes.insert(
                 service_id.clone(),
                 ServiceRuntime {
@@ -505,9 +534,7 @@ pub fn start_service(
         .map_err(|error| format!("获取终端读取器失败: {error}"))?;
     let child_arc = Arc::new(Mutex::new(child));
     let killer = {
-        let child_guard = child_arc
-            .lock()
-            .map_err(|_| "进程锁被占用".to_string())?;
+        let child_guard = child_arc.lock().map_err(|_| "进程锁被占用".to_string())?;
         child_guard.clone_killer()
     };
     let stop_requested = Arc::new(AtomicBool::new(false));
@@ -520,7 +547,10 @@ pub fn start_service(
     };
 
     {
-        let mut engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+        let mut engine = state
+            .engine
+            .lock()
+            .map_err(|_| "状态锁被占用".to_string())?;
         engine.processes.insert(service_id.clone(), managed.clone());
         engine.runtimes.insert(
             service_id.clone(),
@@ -615,7 +645,9 @@ pub fn start_service(
         }
         if let Ok(mut engine) = state_for_wait.engine.lock() {
             engine.processes.remove(&wait_service_id);
-            engine.runtimes.insert(wait_service_id.clone(), runtime.clone());
+            engine
+                .runtimes
+                .insert(wait_service_id.clone(), runtime.clone());
         }
         AppShared::emit_status(
             &app_handle,
@@ -640,10 +672,16 @@ pub fn stop_service(
 ) -> Result<(), String> {
     state.init_if_needed(&app_handle)?;
     let (process, runtime_pid) = {
-        let engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+        let engine = state
+            .engine
+            .lock()
+            .map_err(|_| "状态锁被占用".to_string())?;
         (
             engine.processes.get(&service_id).cloned(),
-            engine.runtimes.get(&service_id).and_then(|runtime| runtime.pid),
+            engine
+                .runtimes
+                .get(&service_id)
+                .and_then(|runtime| runtime.pid),
         )
     };
 
@@ -658,7 +696,10 @@ pub fn stop_service(
     }
 
     {
-        let mut engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+        let mut engine = state
+            .engine
+            .lock()
+            .map_err(|_| "状态锁被占用".to_string())?;
         engine.processes.remove(&service_id);
         engine.runtimes.insert(
             service_id.clone(),
@@ -703,24 +744,35 @@ pub fn send_service_input(
 ) -> Result<(), String> {
     state.init_if_needed(&app_handle)?;
     let process = {
-        let engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+        let engine = state
+            .engine
+            .lock()
+            .map_err(|_| "状态锁被占用".to_string())?;
         engine.processes.get(&service_id).cloned()
     };
 
     let Some(process) = process else {
         return Err("服务未运行".to_string());
     };
-    let mut stdin = process.stdin.lock().map_err(|_| "stdin 被占用".to_string())?;
+    let mut stdin = process
+        .stdin
+        .lock()
+        .map_err(|_| "stdin 被占用".to_string())?;
     stdin
         .write_all(input.as_bytes())
         .map_err(|error| format!("写入 stdin 失败: {error}"))?;
-    stdin.flush().map_err(|error| format!("刷新 stdin 失败: {error}"))?;
+    stdin
+        .flush()
+        .map_err(|error| format!("刷新 stdin 失败: {error}"))?;
     Ok(())
 }
 
 pub fn stop_all_services(state: &Arc<AppShared>) -> Result<(), String> {
     let processes = {
-        let engine = state.engine.lock().map_err(|_| "状态锁被占用".to_string())?;
+        let engine = state
+            .engine
+            .lock()
+            .map_err(|_| "状态锁被占用".to_string())?;
         engine.processes.clone()
     };
     for (_, process) in processes {

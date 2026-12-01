@@ -16,12 +16,16 @@ tauri-build = { version = "=1.5.5", features = [] }
 
 [dependencies]
 portable-pty = "0.8"
+ssh2 = { version = "0.9", features = ["vendored-openssl"] }
 serde_json = "1.0"
 serde = { version = "1.0", features = ["derive"] }
-tauri = { version = "=1.8.1", features = ["dialog-confirm"] }
+tauri = { version = "=1.8.1", features = ["dialog-confirm", "macos-private-api", "system-tray"] }
 
 [features]
 # this feature is used for production builds or when `devPath` points to the filesystem and the built-in dev server is disabled.
 # If you use cargo directly instead of tauri's cli you can use this feature flag to switch between tauri's `dev` and `build` modes.
 # DO NOT REMOVE!!
 custom-protocol = [ "tauri/custom-protocol" ]
+
+[target.'cfg(target_os = "macos")'.dependencies]
+cocoa = "0.24"

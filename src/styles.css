@@ -300,12 +300,400 @@ body {
 }
 
 .form-row input,
-.form-row textarea {
+.form-row textarea,
+.form-row select {
   background: #fff;
   color: #1b2330;
   border: 1px solid #d5deeb;
   border-radius: 8px;
   padding: 8px 10px;
+}
+
+.remote-section {
+  margin-bottom: 20px;
+}
+
+.remote-section h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.remote-server-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.remote-server-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid #dfe5ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 6%);
+  height: 380px;
+  overflow: hidden;
+}
+
+.remote-card-header,
+.remote-card-footer,
+.network-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.remote-server-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.remote-endpoint,
+.remote-card-footer {
+  color: #7b8798;
+  font-size: 12px;
+}
+
+.status-chip.connected {
+  color: #257643;
+  background: #ebf8ef;
+  border-color: #c4e7cf;
+}
+
+.remote-error,
+.form-error {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid #f3cccc;
+  border-radius: 8px;
+  color: #bf3b3b;
+  background: #fff2f2;
+  font-size: 12px;
+}
+
+.remote-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.remote-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  background: #f8fafc;
+}
+
+.remote-metric span,
+.network-row span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.remote-metric strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.chart-panel {
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+}
+
+.chart-panel > div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.metric-chart {
+  display: block;
+  width: 100%;
+  height: 38px;
+  margin-top: 5px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.network-row {
+  justify-content: flex-start;
+  margin: 9px 0;
+}
+
+.process-title {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.process-table {
+  flex: 1;
+  min-height: 62px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  overflow: hidden;
+  overflow-y: auto;
+}
+
+.process-row {
+  display: grid;
+  grid-template-columns: 48px 48px 48px minmax(60px, 1fr);
+  padding: 5px 8px;
+  border-top: 1px solid #edf1f5;
+  font-size: 11px;
+}
+
+.process-row span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.process-head {
+  border-top: 0;
+  color: #64748b;
+  background: #f8fafc;
+}
+
+.remote-card-footer {
+  margin-top: 10px;
+}
+
+.remote-card-footer > div {
+  display: flex;
+  gap: 6px;
+}
+
+.remote-dialog {
+  width: min(620px, 90vw);
+}
+
+.remote-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.remote-address {
+  grid-column: span 2;
+}
+
+@media (max-width: 700px) {
+  .remote-server-grid,
+  .remote-form-grid,
+  .remote-metrics,
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .remote-address {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 1280px) and (min-width: 701px) {
+  .remote-server-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/*============ macOS 状态栏浮窗 */
+.tray-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 10px);
+  margin: 0 10px 10px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid rgb(148 163 184 / 18%);
+  border-radius: 14px;
+  background: #f6f7f9;
+  box-shadow: 0 3px 10px rgb(15 23 42 / 10%);
+}
+
+html.tray-window,
+body.tray-window,
+.tray-window #root {
+  background: transparent;
+}
+
+body.tray-window {
+  overflow: hidden;
+}
+
+.tray-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tray-server-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-height: 470px;
+  overflow-y: auto;
+}
+
+.tray-server {
+  padding: 10px;
+  border: 1px solid #dfe5ef;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.tray-server-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tray-server-title span,
+.tray-capacity {
+  color: #7b8798;
+  font-size: 10px;
+}
+
+.tray-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.tray-metrics span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px;
+  border-radius: 7px;
+  color: #64748b;
+  background: #f4f6f9;
+  font-size: 10px;
+}
+
+.tray-metrics strong {
+  margin-left: auto;
+  color: #1b2330;
+}
+
+.tray-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.tray-charts > div {
+  padding: 5px;
+  border: 1px solid #edf1f5;
+  border-radius: 7px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.tray-charts .metric-chart {
+  height: 30px;
+  margin-top: 2px;
+}
+
+.tray-capacity {
+  margin-top: 5px;
+}
+
+.tray-local-services {
+  flex: 1;
+  min-height: 0;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid #dfe5ef;
+}
+
+.tray-local-services h2 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 7px;
+  font-size: 12px;
+}
+
+.tray-service-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.tray-service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 82px 126px;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 11px;
+}
+
+.tray-service-row strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tray-service-row span {
+  color: #7b8798;
+  white-space: nowrap;
+}
+
+.tray-service-row b {
+  color: #334155;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.tray-empty,
+.tray-error {
+  padding: 10px;
+  color: #7b8798;
+  text-align: center;
+  font-size: 11px;
+}
+
+.tray-error {
+  color: #bf3b3b;
+  text-align: left;
 }
 
 .form-row textarea {

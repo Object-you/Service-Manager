@@ -43,6 +43,34 @@ export interface TranslationSchema {
   checkConfig: string;
   confirmCreateService: string;
   confirmDeleteService: string;
+  addRemoteServer: string;
+  remoteServers: string;
+  serverAddress: string;
+  serverName: string;
+  serverNamePlaceholder: string;
+  port: string;
+  username: string;
+  password: string;
+  refreshInterval: string;
+  seconds: string;
+  connect: string;
+  connecting: string;
+  connectionFailed: string;
+  connected: string;
+  disconnected: string;
+  cpu: string;
+  memory: string;
+  disk: string;
+  cpuTrend: string;
+  memoryTrend: string;
+  receive: string;
+  send: string;
+  processInfo: string;
+  process: string;
+  updatedAt: string;
+  activeLocalServices: string;
+  noActiveLocalServices: string;
+  noRemoteServers: string;
 }
 
 export const I18N_STORAGE_KEY = "local-service-manager:language";
@@ -90,7 +118,35 @@ export const TRANSLATIONS: Record<LanguageEnum, TranslationSchema> = {
     operationFailed: "操作失败，请检查服务状态",
     checkConfig: "请检查服务配置",
     confirmCreateService: "确认新增这个服务吗？",
-    confirmDeleteService: "确认删除该服务吗？此操作不可恢复。"
+    confirmDeleteService: "确认删除该服务吗？此操作不可恢复。",
+    addRemoteServer: "添加远程服务器",
+    remoteServers: "远程服务器",
+    serverAddress: "服务器地址",
+    serverName: "服务器名称",
+    serverNamePlaceholder: "例如：生产服务器",
+    port: "端口",
+    username: "用户",
+    password: "密码",
+    refreshInterval: "刷新频率",
+    seconds: "秒",
+    connect: "连接",
+    connecting: "连接中...",
+    connectionFailed: "连接失败",
+    connected: "已连接",
+    disconnected: "连接异常",
+    cpu: "CPU",
+    memory: "内存",
+    disk: "硬盘",
+    cpuTrend: "CPU 曲线",
+    memoryTrend: "内存曲线",
+    receive: "接收",
+    send: "发送",
+    processInfo: "进程信息",
+    process: "进程",
+    updatedAt: "更新于",
+    activeLocalServices: "启用中的本地服务",
+    noActiveLocalServices: "暂无运行中的本地服务",
+    noRemoteServers: "暂无远程服务器"
   },
   [LanguageEnum.EnUs]: {
     appTitle: "Local Service Manager",
@@ -134,6 +190,34 @@ export const TRANSLATIONS: Record<LanguageEnum, TranslationSchema> = {
     operationFailed: "Action failed. Please check the service status.",
     checkConfig: "Please check the service configuration",
     confirmCreateService: "Confirm creating this service?",
-    confirmDeleteService: "Confirm deleting this service? This action cannot be undone."
+    confirmDeleteService: "Confirm deleting this service? This action cannot be undone.",
+    addRemoteServer: "Add Remote Server",
+    remoteServers: "Remote Servers",
+    serverAddress: "Server Address",
+    serverName: "Server Name",
+    serverNamePlaceholder: "e.g. Production Server",
+    port: "Port",
+    username: "Username",
+    password: "Password",
+    refreshInterval: "Refresh Interval",
+    seconds: "seconds",
+    connect: "Connect",
+    connecting: "Connecting...",
+    connectionFailed: "Connection failed",
+    connected: "Connected",
+    disconnected: "Connection error",
+    cpu: "CPU",
+    memory: "Memory",
+    disk: "Disk",
+    cpuTrend: "CPU Trend",
+    memoryTrend: "Memory Trend",
+    receive: "RX",
+    send: "TX",
+    processInfo: "Processes",
+    process: "Process",
+    updatedAt: "Updated",
+    activeLocalServices: "Active Local Services",
+    noActiveLocalServices: "No active local services",
+    noRemoteServers: "No remote servers"
   }
 };

@@ -1,182 +1,113 @@
-# Local Service Manager / 本地服务管理器
+# Local Service Manager
 
-一个基于 `Tauri + React + xterm.js` 的 macOS 本地服务管理器。  
-A macOS local service manager built with `Tauri + React + xterm.js`.
+一款面向开发者的 macOS 桌面工具，用于在一个界面中管理本地命令行服务，并通过 SSH 查看远程 Linux 服务器的运行状态。
 
-它用于管理本地命令行服务，支持启动、停止、重启、日志预览、终端交互、多语言切换和本地 JSON 持久化。  
-It helps you manage local CLI services with start/stop/restart actions, log preview, interactive terminal support, language switching, and local JSON persistence.
+基于 **Tauri + React + TypeScript + Rust** 构建，支持真实 PTY 终端、服务状态管理、实时日志、远程资源监控和菜单栏快捷查看。
 
-## Preview / 界面预览
+![Local Service Manager 界面预览](./image.png)
 
-![Local Service Manager Preview](./image.png)
+## 功能亮点
 
-## Features / 功能特性
+### 本地服务管理
 
-### Core Features / 核心能力
+- 新增、编辑、删除和拖拽排序本地服务
+- 配置工作目录、启动命令和多行命令
+- 一键启动、停止或重启服务
+- 实时查看运行状态、PID、运行时长和最近日志
+- 使用真实 PTY 终端，支持交互式命令和彩色输出
+- 支持 `Ctrl+C` 中断前台任务，并保留当前 Shell 会话
+- 可切换卡片尺寸和强调色，相关偏好会自动保存
 
-- 服务新增、编辑、删除
-- Support creating, editing, and deleting services
+### 远程服务器监控
 
-- 支持配置工作目录、启动命令、多行命令
-- Supports working directory, startup command, and multi-line commands
+- 通过 SSH 用户名和密码连接远程 Linux 服务器
+- 查看 CPU、内存、磁盘和网络收发速率
+- 展示 CPU、内存变化趋势及高 CPU 进程
+- 支持 1、5、10、30 秒自动刷新和手动刷新
+- SSH 密码保存至 macOS 钥匙串，不写入普通配置文件
 
-- 首页卡片支持启动、停止、重启、删除快捷操作
-- Home cards support quick start, stop, restart, and delete actions
+### 桌面体验
 
-- 服务详情页支持真实 PTY 终端交互
-- Service detail page provides real PTY terminal interaction
+- 点击 macOS 菜单栏图标，快速查看远程服务器和正在运行的本地服务
+- 内置简体中文与 English，可记忆语言选择
+- 服务配置和远程服务器配置保存在本地，重启应用后自动恢复
+- 应用退出时自动停止由应用管理的本地服务
 
-- 支持 `Ctrl+C` 中断前台任务，并继续在同一终端会话中输入下一条命令
-- Supports `Ctrl+C` to interrupt the foreground task while keeping the shell session alive
+## 技术栈
 
-- 日志实时输出，首页卡片展示最近 10 行预览
-- Real-time logs with the latest 10 lines shown on service cards
+| 模块 | 技术 |
+| --- | --- |
+| 桌面框架 | Tauri 1 |
+| 前端 | React 18、TypeScript、Vite |
+| 状态管理 | Zustand |
+| 终端 | xterm.js、portable-pty |
+| 后端 | Rust |
+| SSH | ssh2 |
 
-- 本地 JSON 持久化，应用重启后配置不丢失
-- Local JSON persistence, service configs survive app restarts
+## 快速开始
 
-- 支持中英文切换，并记住当前语言
-- Supports Chinese/English switching and remembers the selected language
-
-- 支持卡片尺寸切换，并记住当前尺寸
-- Supports card size switching and remembers the selected size
-
-- 支持服务卡片颜色配置，默认无颜色，可选 8 种颜色
-- Supports service card accent color selection, default is no color with 8 optional presets
-
-## Tech Stack / 技术栈
-
-- Frontend: `React 18`, `TypeScript`, `Vite`
-- Desktop shell: `Tauri 1`
-- Terminal: `xterm.js`
-- State management: `zustand`
-- Backend process layer: `Rust`
-- PTY session: `portable-pty`
-
-## Screens / 页面说明
-
-### Home Page / 首页
-
-- 网格化展示本地服务
-- Grid layout for all configured local services
-
-- 显示服务名称、状态、日志预览
-- Shows service name, status, and log preview
-
-- 支持卡片尺寸切换：小 / 中 / 大 / 极大
-- Supports card sizing: Small / Medium / Large / XL
-
-- 支持卡片颜色底边
-- Supports card accent bottom border
-
-### Service Detail Page / 服务详情页
-
-- 显示服务状态、PID、运行时长、启动命令
-- Shows service status, PID, runtime, and startup command
-
-- 提供真实 shell 会话的 PTY 终端
-- Provides a PTY terminal backed by a real shell session
-
-- 支持直接在终端内输入命令
-- Allows direct command input in the terminal
-
-- `Ctrl+C` 只中断前台任务，不销毁整个终端会话
-- `Ctrl+C` interrupts only the foreground task instead of destroying the whole shell session
-
-## Project Structure / 项目结构
-
-```text
-.
-├── src
-│   ├── components
-│   ├── constants
-│   ├── contexts
-│   ├── ipc
-│   ├── pages
-│   ├── stores
-│   ├── types
-│   ├── App.tsx
-│   └── main.tsx
-├── src-tauri
-│   ├── src
-│   │   ├── main.rs
-│   │   └── service.rs
-│   ├── Cargo.toml
-│   └── tauri.conf.json
-├── package.json
-└── README.md
-```
-
-## Requirements / 环境要求
-
-### Runtime / 运行环境
+### 环境要求
 
 - macOS
-- Rust toolchain (`rustc`, `cargo`)
-- Node.js
-- npm
+- Node.js 与 npm
+- Rust 工具链（`rustc`、`cargo`）
+- Tauri 1 所需的系统依赖
 
-### Recommended / 推荐
-
-- Apple Silicon macOS environment
-- Homebrew installed Node.js and Rust
-
-## Install / 安装
+可先检查本地环境：
 
 ```bash
-npm install
-```
-
-如果你本地没有 Rust，请先安装：
-
-```bash
+node --version
+npm --version
 rustc --version
 cargo --version
 ```
 
-If Rust is not installed, install it before building the desktop app.
+未安装 Rust 时，可参考 [Rust 官方安装说明](https://www.rust-lang.org/tools/install)。
 
-## Development / 开发
+### 安装依赖
 
-启动前端开发环境：
+```bash
+git clone https://github.com/Object-you/Service-Manager.git
+cd Service-Manager
+npm install
+```
+
+### 开发运行
+
+启动完整桌面应用：
+
+```bash
+npm run tauri:raw dev
+```
+
+如只需调试前端页面：
 
 ```bash
 npm run dev
 ```
 
-启动 Tauri 桌面开发模式：
+前端开发服务默认运行在 `http://localhost:1420`。
+
+### 构建应用
 
 ```bash
-npm run tauri dev
+npm run tauri:raw build
 ```
 
-## Build / 打包
+构建产物位于 `src-tauri/target/release/bundle/`，具体格式由当前平台和 Tauri 打包配置决定。
 
-项目已经把构建所需的 Cargo 环境变量写进了 `package.json`，直接执行：
+## 使用说明
 
-```bash
-npm run tauri build
-```
+### 添加本地服务
 
-生成成功后会输出 `.app` 和 `.dmg`。
+点击首页的“新增服务”，填写：
 
-## Output / 产物
-
-打包完成后，Tauri 会输出类似如下路径：
-
-- `.app`
-- `.dmg`
-
-项目中也可能会额外把 `.dmg` 拷贝到 `artifacts/` 目录，便于直接取用。
-
-## Configuration / 服务配置说明
-
-每个服务包含以下字段：
-
-- `name`: 服务名称
-- `workdir`: 工作目录，支持 `~/xxx`
-- `command`: 启动命令，支持多行
-- `color`: 卡片颜色，可选或无颜色
+| 字段 | 说明 | 示例 |
+| --- | --- | --- |
+| 服务名称 | 用于区分服务 | `Web API` |
+| 工作目录 | 命令执行目录，支持 `~/` | `~/projects/web-api` |
+| 启动命令 | 支持单行或多行命令 | `npm run dev` |
+| 卡片颜色 | 可选的卡片强调色 | Blue |
 
 多行命令示例：
 
@@ -185,114 +116,94 @@ npm install
 npm run dev
 ```
 
-## Terminal Behavior / 终端行为
+启动服务后，可从服务卡片查看日志摘要，也可进入详情页使用完整的交互式终端。
 
-### Why PTY / 为什么使用 PTY
+### 添加远程服务器
 
-普通 `stdin/stdout` 管道只能“像终端”，但不是真正 shell 会话。  
-为了支持：
+点击“添加远程服务器”，填写服务器名称、地址、SSH 端口、用户名、密码和刷新频率。首次连接成功后，应用会保存服务器配置并开始定时采集指标。
 
-- `Ctrl+C`
-- shell prompt 继续存在
-- 中断前台任务后继续输入下一条命令
-- 保留更真实的终端行为
+远程监控当前有以下要求：
 
-项目最终使用了 `portable-pty` 来启动真实 shell 会话。
+- 目标机器为 Linux，并可通过 SSH 访问
+- 支持密码认证；当前版本未提供 SSH 私钥认证
+- 目标机器提供 `/proc/stat`、`/proc/meminfo` 和 `/proc/net/dev`
+- 已安装 `awk`、`df`、`ps`、`head` 等常用命令
+- 当前监控磁盘为根挂载点 `/`
 
-### Color Output / 彩色日志
+## 数据与安全
 
-后端会为子进程注入常见颜色环境变量：
+应用数据均保存在本机，不依赖云端服务：
 
-- `TERM=xterm-256color`
-- `COLORTERM=truecolor`
-- `CLICOLOR=1`
-- `CLICOLOR_FORCE=1`
-- `FORCE_COLOR=1`
+| 数据 | 存储方式 |
+| --- | --- |
+| 本地服务配置 | Tauri 应用配置目录中的 `services.json` |
+| 远程服务器配置 | Tauri 应用配置目录中的 `remote-servers.json` |
+| SSH 密码 | macOS 钥匙串 |
+| 语言、卡片尺寸、服务排序 | WebView Local Storage |
 
-这会尽量保留 CLI 工具的彩色输出。  
-某些工具如果仍不输出颜色，可能需要额外添加命令参数，例如：
+远程服务器配置文件只保存名称、地址、端口、用户名和刷新频率，不保存明文密码。删除远程服务器时，对应的钥匙串密码也会一并删除。
+
+## 终端与状态说明
+
+服务详情页使用真实 PTY Shell，而不是普通的 `stdin/stdout` 管道，因此能够保留更接近系统终端的交互行为：
+
+- 可直接输入后续命令
+- 支持 `Ctrl+C` 中断前台任务
+- 中断任务后 Shell 会话仍可继续使用
+- 尽可能保留 CLI 工具的 ANSI 彩色输出
+
+Shell 会话与服务状态是两个不同概念：前台任务被中断后，服务状态会变为“已停止”，但详情页中的 Shell 会话仍然存在。
+
+如果某个 CLI 工具没有输出颜色，可尝试为命令添加其专用参数，例如：
 
 ```bash
 vite --color=always
 ```
 
-## Status Model / 状态模型
+## 项目结构
 
-### Card Status / 卡片状态
+```text
+.
+├── public/                  # 静态资源
+├── src/
+│   ├── components/          # UI 组件、终端、弹窗和监控卡片
+│   ├── constants/           # 国际化文案和服务颜色
+│   ├── contexts/            # React Context
+│   ├── ipc/                 # Tauri IPC 调用封装
+│   ├── pages/               # 首页、服务详情页、菜单栏浮窗
+│   ├── stores/              # Zustand 状态管理
+│   ├── types/               # TypeScript 类型与枚举
+│   ├── App.tsx
+│   └── main.tsx
+├── src-tauri/
+│   ├── src/
+│   │   ├── main.rs          # Tauri 启动、命令注册和菜单栏逻辑
+│   │   ├── service.rs       # 本地服务、PTY 与配置持久化
+│   │   └── remote_server.rs # SSH 连接和远程指标采集
+│   ├── Cargo.toml
+│   └── tauri.conf.json
+├── package.json
+└── README.md
+```
 
-- 未启动 / Not Started
-- 运行中 / Running
-- 异常 / Error
-- 已停止 / Stopped
+## 常见问题
 
-### Important Note / 重要说明
+### 应用中提示 `npm: command not found`
 
-详情页中的 shell 会话和“服务运行状态”不是完全同一个概念：
+请确认 Node.js 已安装、工作目录正确，并且 `npm` 位于常见可执行路径或当前 `PATH` 中。后端会补充 Homebrew、Volta、nvm 等常用路径，但仍以本机实际环境为准。
 
-- shell 会话可以持续存在
-- 前台任务可能被 `Ctrl+C` 中断
-- 中断后状态会更新为 `已停止`
-- 之后你仍然可以在详情页继续输入命令
+### `~/path` 可以作为工作目录吗？
 
-## Language Switch / 中英文切换
+可以。应用会将以 `~/` 开头的路径展开为当前用户的主目录。
 
-应用内置中文 / English 两种语言。
+### 为什么远程服务器连接成功后没有监控数据？
 
-- 首页右上角可切换语言
-- 详情页头部也可切换语言
-- 当前语言会写入本地存储，重启后自动恢复
+请确认目标机器为 Linux，并具备 SSH 密码认证、`/proc` 文件系统以及 `awk`、`df`、`ps` 等采集命令。连接和采集的错误信息会显示在服务器卡片中。
 
-## Persisted Settings / 本地记忆项
+### 为什么首页日志没有颜色？
 
-应用会记住以下设置：
+首页仅展示最近日志的纯文本摘要，会移除 ANSI 控制字符；进入服务详情页后可查看保留终端样式的完整输出。
 
-- 当前语言
-- 首页卡片尺寸
-- 服务配置列表
-
-## Common Issues / 常见问题
-
-### 1. `npm: command not found`
-
-项目已在 Rust 启动层对 `PATH` 做了兜底，并优先解析常见 Node 可执行文件路径。  
-如果你仍然遇到问题，请确认：
-
-- 机器上已经安装 Node.js
-- `npm` 实际可执行路径存在
-- 工作目录配置正确
-
-### 2. `~/path` 无法使用
-
-当前版本已支持 `~/xxx` 自动展开到用户主目录。
-
-### 3. `Ctrl+C` 之后还能继续输入命令吗？
-
-可以。  
-当前实现基于 PTY，`Ctrl+C` 中断的是前台任务，不会直接销毁整个 shell 会话。
-
-### 4. 首页日志预览为什么不保留颜色？
-
-首页预览会去掉 ANSI 控制字符，避免显示乱码。  
-详情页终端会尽量保留真实终端输出效果。
-
-## Notes for Developers / 二次开发说明
-
-### Frontend / 前端
-
-- 状态管理使用 `zustand`
-- 文案切换使用内置轻量 i18n 上下文
-- 页面与组件拆分较轻，适合继续按业务扩展
-
-### Backend / 后端
-
-- Rust 负责 PTY、进程生命周期、配置持久化
-- 当前主逻辑集中在 `src-tauri/src/service.rs`
-- 若后续功能继续增加，建议拆分为：
-  - config
-  - pty session
-  - process lifecycle
-  - tauri commands
-
-## License / 许可证
+## License
 
 MIT
